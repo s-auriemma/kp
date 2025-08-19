@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import pickle
 import kp_data_processing as kp
+import matplotlib.dates as mdates
 
 
 def plotKpData(df, max_kp=None, title=None):
@@ -14,31 +15,25 @@ def plotKpData(df, max_kp=None, title=None):
     plt.figure(figsize=(12, 6))
     plt.plot(df['Time'], df['Kp'], linestyle='-')
     if title:
-        plt.title(title)
+        plt.title(title, fontsize=20)
     else:
-        plt.title('Kp over Time')
-    plt.xlabel('Time')
-    plt.ylabel('Kp Value')
+        plt.title('Kp over Time', fontsize=20)
+    plt.xlabel('Time', fontsize=18)
+    plt.ylabel('Kp Index', fontsize=18)
     plt.grid(True)
     plt.tight_layout()
-    plt.xticks(rotation=45)
-    # Adjust y-axis based on kp input data (for nicer looking filtered data plots)
+    ax = plt.gca()
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%m-%d'))
+    ax.xaxis.set_major_locator(mdates.DayLocator(interval=5))
 
-    if max_kp == None:
-        ylim = max(df['Kp'][:]) + 0.2
-
-        plt.axhline(y=2.0, color='red', linestyle='--')
-
-    else:
-        ylim = float(max_kp + 1.0)
-
-
-    # Delete this line
+    plt.xticks(fontsize=16)
+    plt.yticks(fontsize=16)
     ylim = 5
-    # print(max_kp)
 
     plt.ylim(0, ylim)
-    # print(max_kp, type(max_kp))
+    plt.axhline(y=2.0, color='red', linestyle='--', label='Kp=2 threshold')
+    plt.legend(fontsize=16)
+
     plt.show()
 
 
@@ -98,24 +93,27 @@ def plot_subtr_and_kp(data):
 
     # Plot for Subtraction Data (Minute-by-Minute)
     ax1.plot(df.index, df['subtraction'], color='blue')
-    ax1.set_ylabel('Subtraction [nT]')
-    ax1.set_title('(GK2A - T89) - (G17 - T89) |B|')
+    ax1.set_ylabel('Difference [nT]', fontsize=13)
+    ax1.set_title('(GK2A - T04) - (G17 - T04) |B|', fontsize=13)
+    ax1.xaxis.set_visible(False)
 
     # Plot for 1-Hour Standard Deviation
     ax2.plot(std_dev_1hour.index, std_dev_1hour, color='green')
-    ax2.set_ylabel('Std Deviation')
-    ax2.set_title('1-Hour Standard Deviation')
+    ax2.set_ylabel('Std Dev\n(1-Hour)', fontsize=13)
+    ax2.xaxis.set_visible(False)
+    # ax2.set_title('1-Hour Standard Deviation')
 
     # Plot for Daily Standard Deviation
     ax3.plot(std_dev_daily.index, std_dev_daily, color='red')
-    ax3.set_ylabel('Std Deviation')
-    ax3.set_title('Daily Standard Deviation')
+    ax3.set_ylabel('Std Dev\n(1-Day)', fontsize=13)
+    ax3.xaxis.set_visible(False)
+    # ax3.set_title('Daily Standard Deviation')
 
     # Plot Kp Value (3 hr)
     ax4.plot(kp_3hr.index, kp_3hr)
-    ax4.set_ylabel('Kp Value')
-    ax4.set_xlabel('Time')
-    ax4.set_title('Kp Value (3 hr)')
+    ax4.set_ylabel('Kp Value', fontsize=13)
+    ax4.set_xlabel('Time [Year-Month]', fontsize=13)
+    # ax4.set_title('Kp Value (3 hr)')
 
     # Adjust subplot spacing
     plt.tight_layout()
